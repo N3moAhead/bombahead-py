@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections import deque
+from collections.abc import Callable
 
 from .enums import Action, CellType
 from .models import GameState, Position
@@ -13,7 +14,12 @@ class GameHelpers:
         self.state = state
 
     def is_walkable(self, pos: Position) -> bool:
-        if pos.x < 0 or pos.x >= self.state.field.width or pos.y < 0 or pos.y >= self.state.field.height:
+        if (
+            pos.x < 0
+            or pos.x >= self.state.field.width
+            or pos.y < 0
+            or pos.y >= self.state.field.height
+        ):
             return False
 
         cell = self.state.field.cell_at(pos)
@@ -51,7 +57,12 @@ class GameHelpers:
         return _action_from_step(path[0], path[1])
 
     def is_safe(self, pos: Position) -> bool:
-        if pos.x < 0 or pos.x >= self.state.field.width or pos.y < 0 or pos.y >= self.state.field.height:
+        if (
+            pos.x < 0
+            or pos.x >= self.state.field.width
+            or pos.y < 0
+            or pos.y >= self.state.field.height
+        ):
             return False
 
         for bomb in self.state.bombs:
@@ -65,7 +76,11 @@ class GameHelpers:
         if self.is_walkable(start) and self.is_safe(start):
             return start
 
-        prev = self._bfs(start, lambda pos: self.is_walkable(pos) and self.is_safe(pos), allow_unsafe_start=True)
+        prev = self._bfs(
+            start,
+            lambda pos: self.is_walkable(pos) and self.is_safe(pos),
+            allow_unsafe_start=True,
+        )
         if prev is None:
             return start
 
@@ -99,7 +114,12 @@ class GameHelpers:
                 Position(cur.x, cur.y + 1),
                 Position(cur.x - 1, cur.y),
             ]:
-                if next_pos.x < 0 or next_pos.x >= self.state.field.width or next_pos.y < 0 or next_pos.y >= self.state.field.height:
+                if (
+                    next_pos.x < 0
+                    or next_pos.x >= self.state.field.width
+                    or next_pos.y < 0
+                    or next_pos.y >= self.state.field.height
+                ):
                     continue
                 if next_pos in visited:
                     continue
@@ -113,7 +133,12 @@ class GameHelpers:
 
         return Position(0, 0), False
 
-    def _bfs(self, start: Position, goal: callable, allow_unsafe_start: bool) -> dict[Position, Position] | None:
+    def _bfs(
+        self,
+        start: Position,
+        goal: Callable[[Position], bool],
+        allow_unsafe_start: bool,
+    ) -> dict[Position, Position] | None:
         if not allow_unsafe_start and not self.is_walkable(start):
             return None
 
@@ -172,8 +197,15 @@ class GameHelpers:
 
         for direction in directions:
             for step in range(1, _DEFAULT_BOMB_RANGE + 1):
-                pos = Position(origin.x + direction.x * step, origin.y + direction.y * step)
-                if pos.x < 0 or pos.x >= self.state.field.width or pos.y < 0 or pos.y >= self.state.field.height:
+                pos = Position(
+                    origin.x + direction.x * step, origin.y + direction.y * step
+                )
+                if (
+                    pos.x < 0
+                    or pos.x >= self.state.field.width
+                    or pos.y < 0
+                    or pos.y >= self.state.field.height
+                ):
                     break
 
                 cell = self.state.field.cell_at(pos)
@@ -191,7 +223,9 @@ def new_game_helpers(state: GameState) -> GameHelpers:
     return GameHelpers(state)
 
 
-def _rebuild_path(start: Position, target: Position, prev: dict[Position, Position]) -> list[Position]:
+def _rebuild_path(
+    start: Position, target: Position, prev: dict[Position, Position]
+) -> list[Position]:
     path = [target]
     cur = target
 
